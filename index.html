@@ -8,10 +8,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f3ede0,#0d211b);--card:light-dark(#fffaf0,#143128);--ink:light-dark(#1d2a24,#f2ead9);--mute:light-dark(#5c6b63,#a9b8ae);--acc:#e9a13b;--acc2:light-dark(#1f4a3c,#2a5a49);--line:light-dark(#e2d8c4,#24473b)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--acc:#e9a13b;--bg:#f3ede0;--card:#fffaf0;--ink:#1d2a24;--mute:#5c6b63;--acc2:#1f4a3c;--line:#e2d8c4}
+@media (prefers-color-scheme:dark){:root{--bg:#0d211b;--card:#143128;--ink:#f2ead9;--mute:#a9b8ae;--acc2:#2a5a49;--line:#24473b}}
+:root[data-theme=light]{color-scheme:light;--bg:#f3ede0;--card:#fffaf0;--ink:#1d2a24;--mute:#5c6b63;--acc2:#1f4a3c;--line:#e2d8c4}:root[data-theme=dark]{color-scheme:dark;--bg:#0d211b;--card:#143128;--ink:#f2ead9;--mute:#a9b8ae;--acc2:#2a5a49;--line:#24473b}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:hidden;min-height:100vh}
 h1,h2,h3{font-family:Unbounded,system-ui,sans-serif;line-height:1.1;margin:0}
 button{font:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -23,7 +24,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 header{background:#0d211b;color:#f2ead9;padding:18px 16px 22px}
 .hw{max-width:680px;margin:0 auto;display:flex;gap:14px;align-items:center}
 .hw svg{flex:none;width:64px;height:64px}
-header h1{font-size:clamp(24px,6vw,34px);color:#f2ead9}
+header h1{font-size:28px;font-size:clamp(24px,6vw,34px);color:#f2ead9}
 header p{margin:4px 0 0;color:#e9a13b;font-weight:800;font-size:15px}
 </style>
 <header>
@@ -39,8 +40,8 @@ main{max-width:680px;margin:0 auto;padding:16px 16px 40px}
 .bar[hidden]{display:none}
 .chip{background:var(--acc2);color:#f2ead9;border:0;border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px;min-height:40px}
 .time{font-family:Unbounded,sans-serif;font-size:14px;color:var(--mute)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 18px;box-shadow:0 10px 30px rgb(0 0 0 / .12);overflow:hidden}
-.card h2{font-size:clamp(20px,5vw,26px);margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 18px;box-shadow:0 10px 30px rgba(0,0,0,.12);overflow:hidden}
+.card h2{font-size:22px;font-size:clamp(20px,5vw,26px);margin-bottom:12px}
 .pic{display:block;width:calc(100% + 36px);margin:-20px -18px 16px;aspect-ratio:16/9;object-fit:cover;border-radius:18px 18px 0 0;background:#143128}
 .txt p{margin:0 0 12px}
 .txt .say{border-left:4px solid var(--acc);padding:4px 0 4px 12px;margin-left:2px}
@@ -49,32 +50,33 @@ main{max-width:680px;margin:0 auto;padding:16px 16px 40px}
 .clue{background:#e9a13b;color:#1d2a24;border-radius:12px;padding:10px 12px;font-weight:800;margin:4px 0 14px}
 .ch{display:grid;gap:10px;margin-top:16px}
 .ch button{text-align:left;background:transparent;color:var(--ink);border:2px solid var(--acc);border-radius:14px;padding:12px 14px;min-height:48px;font-weight:700;transition:background .15s}
-.ch button:hover{background:rgb(233 161 59 / .15)}
+.ch button:hover{background:rgba(233,161,59,.15)}
 .ch button.done{border-color:var(--line);color:var(--mute)}
 .ch button.main{background:var(--acc);color:#1d2a24}
 .fade{animation:f .35s ease}@keyframes f{from{opacity:0;transform:translateY(6px)}}
 .cases{display:grid;gap:14px}
-.case{display:block;width:100%;text-align:left;padding:0;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);overflow:hidden;box-shadow:0 10px 30px rgb(0 0 0 / .12)}
+.case{display:block;width:100%;text-align:left;padding:0;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.12)}
 .case img,.case .ph{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
-.case .ph{background:radial-gradient(circle at 70% 35%,#2a5a49,#0d211b 70%);display:grid;place-items:center;color:#e9a13b;font-family:Unbounded,sans-serif;font-size:clamp(18px,5vw,24px);text-align:center;padding:16px}
+.case .ph{background:radial-gradient(circle at 70% 35%,#2a5a49,#0d211b 70%);display:grid;place-items:center;color:#e9a13b;font-family:Unbounded,sans-serif;font-size:20px;font-size:clamp(18px,5vw,24px);text-align:center;padding:16px}
 .case .in{padding:14px 16px 16px}
 .case h3{font-size:18px;margin-bottom:6px}
 .case small{display:block;color:var(--mute);font-weight:700;font-size:14px}
 .case.lock{cursor:default}
 .cv{position:relative;aspect-ratio:16/9;background:#143128}
 .case.lock img{filter:blur(4px) brightness(.55)}
-.lk{position:absolute;inset:0;display:grid;place-items:center;color:#f2ead9;font-family:Unbounded,sans-serif;font-size:clamp(17px,4.6vw,22px);text-align:center;padding:16px}
+.lk{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;color:#f2ead9;font-family:Unbounded,sans-serif;font-size:19px;font-size:clamp(17px,4.6vw,22px);text-align:center;padding:16px}
 .tag{display:inline-block;background:var(--acc);color:#1d2a24;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800;margin-top:8px}
 .tag.ok{background:var(--acc2);color:#f2ead9}
-dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);padding:20px;max-width:440px;width:calc(100% - 32px)}
-dialog::backdrop{background:rgb(0 0 0 / .55)}
-dialog h2{font-size:20px;margin-bottom:10px}
-dialog ol{padding-left:22px;margin:0 0 14px}dialog li{margin-bottom:6px}
+.ov{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:10;overflow-y:auto}
+.ov.on{display:flex}
+.dlg{border-radius:18px;background:var(--card);color:var(--ink);padding:20px;max-width:440px;width:100%;margin:auto}
+.dlg h2{font-size:20px;margin-bottom:10px}
+.dlg ol{padding-left:22px;margin:0 0 14px}.dlg li{margin-bottom:6px}
 .rank{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:14px}
 .rank .rt{flex:1}.rank b{display:block;font-family:Unbounded,sans-serif;font-size:15px}
 .rank small{display:block;color:var(--mute);font-weight:700;font-size:13px;line-height:1.35;margin-top:2px}
 .medal{flex:none;display:block}.medal.lock{opacity:.3;filter:grayscale(1)}
-.stamp{position:absolute;right:12px;bottom:12px;transform:rotate(-6deg);border:3px solid #e9a13b;color:#e9a13b;background:rgb(13 33 27 / .78);border-radius:8px;padding:4px 10px;font:800 13px Unbounded,sans-serif;letter-spacing:.05em;text-transform:uppercase}
+.stamp{position:absolute;right:12px;bottom:12px;transform:rotate(-6deg);border:3px solid #e9a13b;color:#e9a13b;background:rgba(13,33,27,.78);border-radius:8px;padding:4px 10px;font:800 13px Unbounded,sans-serif;letter-spacing:.05em;text-transform:uppercase}
 .award{display:flex;gap:14px;align-items:center;background:var(--acc2);color:#f2ead9;border-radius:14px;padding:12px 14px;margin:6px 0 14px}
 .award b{display:block;font-family:Unbounded,sans-serif;font-size:16px;color:#e9a13b}
 .award small{display:block;font-weight:700;font-size:14px}
@@ -93,8 +95,8 @@ dialog ol{padding-left:22px;margin:0 0 14px}dialog li{margin-bottom:6px}
   </div>
   <div id="card" aria-live="polite"></div>
 </main>
-<dialog id="col"><h2>Моя коллекция</h2><div id="colb"></div><button class="chip" id="cc">Закрыть</button></dialog>
-<dialog id="dlg"><h2>Блокнот сыщика</h2><ol id="cll"></ol><button class="chip" id="dc">Закрыть</button></dialog>
+<div class="ov" id="col"><div class="dlg" role="dialog" aria-modal="true"><h2>Моя коллекция</h2><div id="colb"></div><button class="chip" id="cc">Закрыть</button></div></div>
+<div class="ov" id="dlg"><div class="dlg" role="dialog" aria-modal="true"><h2>Блокнот сыщика</h2><ol id="cll"></ol><button class="chip" id="dc">Закрыть</button></div></div>
 
 <script>
 {
@@ -162,7 +164,7 @@ final:{h:'Дело закрыто',fin:1,t:()=>p('Подвожу итоги, г�
 }};
 
 /* ===== ДЕЛО № 002 ===== */
-const C2={title:'Пропажа новогоднего шарика',num:'002',time:'🕖 19:15 · Гостиная',unlock:new Date(2026,11,26),cover:SRC[7],
+const C2={title:'Пропажа новогоднего шарика',num:'002',time:'🕖 19:15 · Гостиная',unlock:new Date(2026,11,23),cover:SRC[7],
 PIC:{start:7,alibi:7,tree:7,box:7,room2:9,gifts:9,trail:9,under:9,w1:10,w2:10,under2:10,self:10,w3:10,final:11},defPic:8,
 CLUES:{box:'В коробке пустое гнездо: шарик пропал прямо с дивана',trail:'Дорожка блёсток ведёт с дивана на пол',fam:'Папа, Мама, Артём и Хомяк шарик не трогали',found:'Шарик целый — он закатился под диван',tail:'На моём хвосте блёстки от шарика'},
 famAt:{hub:'hub1',need:['papa','mama','artem','ham']},
@@ -229,7 +231,7 @@ const toNext=n=>{const x=nextRank(n);return x?`до «${x.name}» осталос
 const cap=t=>t[0].toUpperCase()+t.slice(1);
 const rankStrip=()=>{const n=solvedCount(),r=rankOf(n),tot=Object.keys(CASES).length;return `<div class="rank">${r?medal(r,52):medal(RANKS[0],52,1)}<div class="rt"><b>${r?'Звание: '+r.name:'Звание: пока нет'}</b><small>${r?`Раскрыто ${n} из ${tot}, ${toNext(n)}`:'Раскрой первое дело и стань Стажёром'}</small></div><button class="chip" id="coll">Коллекция</button></div>`};
 const awardHtml=(b,a)=>{const r=rankOf(a),nr=r&&(!rankOf(b)||rankOf(b).n!==r.n);return nr?`<div class="award">${medal(r,64)}<div><b>Новое звание: ${r.name}!</b><small>Раскрыто дел: ${a}. ${cap(toNext(a))}.</small></div></div>`:`<div class="award">${medal(r||RANKS[0],64,!r)}<div><b>Дело раскрыто!</b><small>Раскрыто дел: ${a}, ${toNext(a)}.</small></div></div>`};
-const openColl=()=>{const n=solvedCount(),nx=nextRank(n),r=rankOf(n);const pct=nx?Math.round(n/nx.n*100):100;document.getElementById('colb').innerHTML=`<p style="margin:0 0 4px;font-weight:800">${r?'Звание: '+r.name:'Звание: пока нет'}</p><p class="note2" style="margin-bottom:0">Раскрыто дел: ${n}. ${nx?cap(toNext(n))+'.':'Это высшее звание.'}</p><div class="bar2"><i style="width:${pct}%"></i></div><div class="medals">${RANKS.map(x=>`<div>${medal(x,64,n<x.n)}${x.name}<small>${x.n} ${dela(x.n)}</small></div>`).join('')}<div><svg class="medal lock" viewBox="0 0 100 100" width="64" height="64" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#e9a13b"/><circle cx="50" cy="50" r="40" fill="#0d211b"/><circle cx="50" cy="40" r="13" fill="#e9a13b"/><path d="M43 48h14l5 26H38z" fill="#e9a13b"/></svg>Секретный финал<small>скоро</small></div></div><p class="note2">Награды хранятся в этом браузере. Если очистить данные или открыть игру в другом браузере, они не сохранятся.</p>`;document.getElementById('col').showModal()};
+const openColl=()=>{const n=solvedCount(),nx=nextRank(n),r=rankOf(n);const pct=nx?Math.round(n/nx.n*100):100;document.getElementById('colb').innerHTML=`<p style="margin:0 0 4px;font-weight:800">${r?'Звание: '+r.name:'Звание: пока нет'}</p><p class="note2" style="margin-bottom:0">Раскрыто дел: ${n}. ${nx?cap(toNext(n))+'.':'Это высшее звание.'}</p><div class="bar2"><i style="width:${pct}%"></i></div><div class="medals">${RANKS.map(x=>`<div>${medal(x,64,n<x.n)}${x.name}<small>${x.n} ${dela(x.n)}</small></div>`).join('')}<div><svg class="medal lock" viewBox="0 0 100 100" width="64" height="64" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#e9a13b"/><circle cx="50" cy="50" r="40" fill="#0d211b"/><circle cx="50" cy="40" r="13" fill="#e9a13b"/><path d="M43 48h14l5 26H38z" fill="#e9a13b"/></svg>Секретный финал<small>скоро</small></div></div><p class="note2">Награды хранятся в этом браузере. Если очистить данные или открыть игру в другом браузере, они не сохранятся.</p>`;document.getElementById('col').classList.add('on')};
 
 const card=document.getElementById('card'),bar=document.getElementById('bar'),cl=document.getElementById('cl'),sub=document.getElementById('sub'),time=document.getElementById('time');
 const fresh=c=>({c,s:c?'start':'menu',v:[],clues:[]});
@@ -259,15 +261,16 @@ function show(id){
   card.querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{show(ch[b.dataset.i].go);window.scrollTo({top:0,behavior:'smooth'})});
   cl.textContent=`Улики: ${st.clues.length}/${Object.keys(C.CLUES).length}`;
 }
-cl.onclick=()=>{const C=CASES[st.c];document.getElementById('cll').innerHTML=st.clues.length?st.clues.map(c=>`<li>${C.CLUES[c]}</li>`).join(''):'<li>Пока пусто. Работай носом!</li>';document.getElementById('dlg').showModal()};
-document.getElementById('dc').onclick=()=>document.getElementById('dlg').close();
-document.getElementById('cc').onclick=()=>document.getElementById('col').close();
+cl.onclick=()=>{const C=CASES[st.c];document.getElementById('cll').innerHTML=st.clues.length?st.clues.map(c=>`<li>${C.CLUES[c]}</li>`).join(''):'<li>Пока пусто. Работай носом!</li>';document.getElementById('dlg').classList.add('on')};
+document.getElementById('dc').onclick=()=>document.getElementById('dlg').classList.remove('on');
+document.getElementById('cc').onclick=()=>document.getElementById('col').classList.remove('on');
 document.getElementById('rs').onclick=()=>show('restart');
 document.getElementById('mn').onclick=()=>menu();
 
 const start=d=>{if(d&&d.c&&CASES[d.c]&&CASES[d.c].S[d.s]&&isOpen(CASES[d.c])){st=d;show(d.s)}else menu()};
-window.claude?.hot?.snapshot(()=>st);
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+var H=window.claude&&window.claude.hot;
+if(H&&H.snapshot)H.snapshot(()=>st);
+if(H&&H.ready)H.ready(start);else start((H&&H.data)||{});
 }
 </script>
 </body>
