@@ -70,6 +70,21 @@ dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);paddi
 dialog::backdrop{background:rgb(0 0 0 / .55)}
 dialog h2{font-size:20px;margin-bottom:10px}
 dialog ol{padding-left:22px;margin:0 0 14px}dialog li{margin-bottom:6px}
+.rank{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:14px}
+.rank .rt{flex:1}.rank b{display:block;font-family:Unbounded,sans-serif;font-size:15px}
+.rank small{display:block;color:var(--mute);font-weight:700;font-size:13px;line-height:1.35;margin-top:2px}
+.medal{flex:none;display:block}.medal.lock{opacity:.3;filter:grayscale(1)}
+.stamp{position:absolute;right:12px;bottom:12px;transform:rotate(-6deg);border:3px solid #e9a13b;color:#e9a13b;background:rgb(13 33 27 / .78);border-radius:8px;padding:4px 10px;font:800 13px Unbounded,sans-serif;letter-spacing:.05em;text-transform:uppercase}
+.award{display:flex;gap:14px;align-items:center;background:var(--acc2);color:#f2ead9;border-radius:14px;padding:12px 14px;margin:6px 0 14px}
+.award b{display:block;font-family:Unbounded,sans-serif;font-size:16px;color:#e9a13b}
+.award small{display:block;font-weight:700;font-size:14px}
+.medals{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px}
+.medals div{border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;font-weight:800;font-size:14px}
+.medals small{display:block;color:var(--mute);font-weight:700;font-size:12px;margin-top:2px}
+.medals svg{margin:0 auto 4px}
+.bar2{height:12px;border:2px solid var(--acc);border-radius:999px;overflow:hidden;margin:6px 0 12px}
+.bar2 i{display:block;height:100%;background:var(--acc)}
+.note2{font-size:13px;color:var(--mute);font-weight:700;margin:0 0 14px}
 </style>
 <main>
   <div class="bar" id="bar" hidden>
@@ -78,6 +93,7 @@ dialog ol{padding-left:22px;margin:0 0 14px}dialog li{margin-bottom:6px}
   </div>
   <div id="card" aria-live="polite"></div>
 </main>
+<dialog id="col"><h2>Моя коллекция</h2><div id="colb"></div><button class="chip" id="cc">Закрыть</button></dialog>
 <dialog id="dlg"><h2>Блокнот сыщика</h2><ol id="cll"></ol><button class="chip" id="dc">Закрыть</button></dialog>
 
 <script>
@@ -197,8 +213,23 @@ const CASES={c1:C1,c2:C2};
 const preview=location.hash==='#preview';
 const isOpen=c=>!c.unlock||preview||new Date()>=c.unlock;
 const fmt=d=>d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
+const YM_ID=115215199; /* номер счётчика Яндекс.Метрики: вписать цифры, пока 0 = счётчик выключен */
+if(YM_ID){(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,'script','https://mc.yandex.ru/metrika/tag.js','ym');ym(YM_ID,'init',{clickmap:true,trackLinks:true,accurateTrackBounce:true})}
+const goal=(g,pr)=>{try{if(YM_ID&&window.ym)ym(YM_ID,'reachGoal',g,pr)}catch(e){}};
 let solved={};try{solved=JSON.parse(localStorage.getItem('tamisha_solved')||'{}')}catch(e){}
 const saveSolved=()=>{try{localStorage.setItem('tamisha_solved',JSON.stringify(solved))}catch(e){}};
+const RANKS=[{n:1,name:'Стажёр',c:'#c98a52',ic:'paw'},{n:3,name:'Сыщик',c:'#bcc5c0',ic:'lens'},{n:5,name:'Старший сыщик',c:'#e9a13b',ic:'star'}];
+const ICON={paw:'<path d="M50 52C36 52 26 66 28 76C30 86 42 86 50 82C58 86 70 86 72 76C74 66 64 52 50 52Z"/><ellipse cx="25" cy="44" rx="7" ry="10" transform="rotate(-20 25 44)"/><ellipse cx="40" cy="30" rx="7.5" ry="11" transform="rotate(-6 40 30)"/><ellipse cx="60" cy="30" rx="7.5" ry="11" transform="rotate(6 60 30)"/><ellipse cx="75" cy="44" rx="7" ry="10" transform="rotate(20 75 44)"/>',lens:'<g fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"><circle cx="44" cy="44" r="22"/><path d="M61 61L82 82"/></g>',star:'<polygon points="50.0,18.0 58.2,40.7 82.3,41.5 63.3,56.3 70.0,79.5 50.0,66.0 30.0,79.5 36.7,56.3 17.7,41.5 41.8,40.7"/>'};
+const medal=(r,sz,lock)=>`<svg class="medal${lock?' lock':''}" viewBox="0 0 100 100" width="${sz}" height="${sz}" aria-hidden="true" style="color:${r.c}"><circle cx="50" cy="50" r="47" fill="currentColor"/><circle cx="50" cy="50" r="40" fill="#0d211b"/><circle cx="50" cy="50" r="37" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".7"/><g transform="translate(18 18) scale(.64)" fill="currentColor">${ICON[r.ic]}</g></svg>`;
+const solvedCount=()=>Object.keys(solved).filter(k=>solved[k]&&CASES[k]).length;
+const rankOf=n=>[...RANKS].reverse().find(r=>n>=r.n)||null;
+const nextRank=n=>RANKS.find(r=>r.n>n)||null;
+const dela=n=>{const a=n%10,b=n%100;return b>10&&b<15?'дел':a===1?'дело':a>1&&a<5?'дела':'дел'};
+const toNext=n=>{const x=nextRank(n);return x?`до «${x.name}» осталось ${x.n-n} ${dela(x.n-n)}`:'это высшее звание'};
+const cap=t=>t[0].toUpperCase()+t.slice(1);
+const rankStrip=()=>{const n=solvedCount(),r=rankOf(n),tot=Object.keys(CASES).length;return `<div class="rank">${r?medal(r,52):medal(RANKS[0],52,1)}<div class="rt"><b>${r?'Звание: '+r.name:'Звание: пока нет'}</b><small>${r?`Раскрыто ${n} из ${tot}, ${toNext(n)}`:'Раскрой первое дело и стань Стажёром'}</small></div><button class="chip" id="coll">Коллекция</button></div>`};
+const awardHtml=(b,a)=>{const r=rankOf(a),nr=r&&(!rankOf(b)||rankOf(b).n!==r.n);return nr?`<div class="award">${medal(r,64)}<div><b>Новое звание: ${r.name}!</b><small>Раскрыто дел: ${a}. ${cap(toNext(a))}.</small></div></div>`:`<div class="award">${medal(r||RANKS[0],64,!r)}<div><b>Дело раскрыто!</b><small>Раскрыто дел: ${a}, ${toNext(a)}.</small></div></div>`};
+const openColl=()=>{const n=solvedCount(),nx=nextRank(n),r=rankOf(n);const pct=nx?Math.round(n/nx.n*100):100;document.getElementById('colb').innerHTML=`<p style="margin:0 0 4px;font-weight:800">${r?'Звание: '+r.name:'Звание: пока нет'}</p><p class="note2" style="margin-bottom:0">Раскрыто дел: ${n}. ${nx?cap(toNext(n))+'.':'Это высшее звание.'}</p><div class="bar2"><i style="width:${pct}%"></i></div><div class="medals">${RANKS.map(x=>`<div>${medal(x,64,n<x.n)}${x.name}<small>${x.n} ${dela(x.n)}</small></div>`).join('')}<div><svg class="medal lock" viewBox="0 0 100 100" width="64" height="64" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#e9a13b"/><circle cx="50" cy="50" r="40" fill="#0d211b"/><circle cx="50" cy="40" r="13" fill="#e9a13b"/><path d="M43 48h14l5 26H38z" fill="#e9a13b"/></svg>Секретный финал<small>скоро</small></div></div><p class="note2">Награды хранятся в этом браузере. Если очистить данные или открыть игру в другом браузере, они не сохранятся.</p>`;document.getElementById('col').showModal()};
 
 const card=document.getElementById('card'),bar=document.getElementById('bar'),cl=document.getElementById('cl'),sub=document.getElementById('sub'),time=document.getElementById('time');
 const fresh=c=>({c,s:c?'start':'menu',v:[],clues:[]});
@@ -206,20 +237,22 @@ const fresh=c=>({c,s:c?'start':'menu',v:[],clues:[]});
 function menu(){
   st=fresh(null);bar.hidden=true;sub.textContent='Детективное агентство одной собаки';
   card.className='';
-  card.innerHTML=`<div class="fade cases">${Object.entries(CASES).map(([k,c])=>{const o=isOpen(c);return `<button class="case ${o?'':'lock'}" data-k="${k}" ${o?'':'aria-disabled="true"'}><div class="cv">${c.cover?`<img src="${c.cover}" alt="">`:''}${o?'':`<div class="lk">Откроется ${fmt(c.unlock)}</div>`}</div><div class="in"><h3>Дело № ${c.num}</h3><small>${c.title}</small>${o?(solved[k]?'<span class="tag ok">Раскрыто ✓</span>':'<span class="tag">Начать расследование</span>'):'<span class="tag">Скоро</span>'}</div></button>`}).join('')}</div>`;
+  card.innerHTML=`<div class="fade">${rankStrip()}</div><div class="fade cases">${Object.entries(CASES).map(([k,c])=>{const o=isOpen(c);return `<button class="case ${o?'':'lock'}" data-k="${k}" ${o?'':'aria-disabled="true"'}><div class="cv">${c.cover?`<img src="${c.cover}" alt="">`:''}${o?(solved[k]?'<div class="stamp">Дело раскрыто</div>':''):`<div class="lk">Откроется ${fmt(c.unlock)}</div>`}</div><div class="in"><h3>Дело № ${c.num}</h3><small>${c.title}</small>${o?(solved[k]?'<span class="tag ok">Раскрыто ✓</span>':'<span class="tag">Начать расследование</span>'):'<span class="tag">Скоро</span>'}</div></button>`}).join('')}</div>`;
   card.querySelectorAll('.case').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(!isOpen(CASES[k]))return;st=fresh(k);show('start')});
+  const cb=document.getElementById('coll');if(cb)cb.onclick=openColl;
 }
 function show(id){
   if(id==='menu')return menu();
   if(id==='restart'){st=fresh(st.c);id='start'}
   const C=CASES[st.c],sc=C.S[id];st.s=id;
+  if(id==='start'&&!st.g){st.g=1;goal('game_start',{case:C.num})}
   bar.hidden=false;card.className='card';time.textContent=C.time;sub.textContent=`Дело № ${C.num} · ${C.title}`;
   if(sc.mark&&!st.v.includes(sc.mark))st.v.push(sc.mark);
   let add='';
   const addClue=k=>{if(!st.clues.includes(k)){st.clues.push(k);add+=`<p class="clue">🔍 Новая улика: ${C.CLUES[k]}</p>`}};
   if(sc.clue)addClue(sc.clue);
   if(id===C.famAt.hub&&done(...C.famAt.need))addClue('fam');
-  if(sc.fin){Object.keys(C.CLUES).forEach(k=>{if(!st.clues.includes(k))st.clues.push(k)});solved[st.c]=1;saveSolved()}
+  if(sc.fin){Object.keys(C.CLUES).forEach(k=>{if(!st.clues.includes(k))st.clues.push(k)});const first=!solved[st.c],before=solvedCount();solved[st.c]=1;saveSolved();if(!st.f){st.f=1;goal('game_finish',{case:C.num})}if(first)add+=awardHtml(before,solvedCount())}
   const ch=typeof sc.ch==='function'?sc.ch():sc.ch;
   const n=C.PIC[id]||C.defPic;
   card.innerHTML=`<div class="fade">${n?`<img class="pic" src="${SRC[n]}" alt="">`:''}<h2>${sc.h}</h2><div class="txt">${sc.t()}${add}</div><div class="ch">${ch.map((c,i)=>`<button data-i="${i}" class="${c.main?'main':''} ${c.d&&st.v.includes(c.d)?'done':''}">${c.l}${c.d&&st.v.includes(c.d)?' ✓':''}</button>`).join('')}</div></div>`;
@@ -228,6 +261,7 @@ function show(id){
 }
 cl.onclick=()=>{const C=CASES[st.c];document.getElementById('cll').innerHTML=st.clues.length?st.clues.map(c=>`<li>${C.CLUES[c]}</li>`).join(''):'<li>Пока пусто. Работай носом!</li>';document.getElementById('dlg').showModal()};
 document.getElementById('dc').onclick=()=>document.getElementById('dlg').close();
+document.getElementById('cc').onclick=()=>document.getElementById('col').close();
 document.getElementById('rs').onclick=()=>show('restart');
 document.getElementById('mn').onclick=()=>menu();
 
