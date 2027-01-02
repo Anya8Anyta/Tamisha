@@ -365,11 +365,13 @@ function menu(){
   card.querySelectorAll('.case').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(!isOpen(CASES[k]))return;st=fresh(k);show('start')});
   const cb=document.getElementById('coll');if(cb)cb.onclick=openColl;
 }
+/* По прямой ссылке начало дела засчитываем с первого нажатия, а не с открытия страницы */
+var began=()=>{if(!st.g){st.g=1;goal('game_start',{case:CASES[st.c].num})}};
 function show(id){
   if(id==='menu')return menu();
   if(id==='restart'){st=fresh(st.c);id='start'}
   const C=CASES[st.c],sc=C.S[id];st.s=id;
-  if(id==='start'&&!st.g){st.g=1;goal('game_start',{case:C.num})}
+  if(id==='start'&&!st.d)began();
   bar.hidden=false;card.className='card';time.textContent=C.time;sub.textContent=`Дело № ${C.num} · ${C.title}`;
   if(sc.mark&&!st.v.includes(sc.mark))st.v.push(sc.mark);
   let add='';
@@ -380,7 +382,7 @@ function show(id){
   const ch=typeof sc.ch==='function'?sc.ch():sc.ch;
   const n=C.PIC[id]||C.defPic;
   card.innerHTML=`<div class="fade">${n?`<img class="pic" src="${SRC[n]}" alt="">`:''}<h2>${sc.h}</h2><div class="txt">${sc.t()}${add}</div><div class="ch">${ch.map((c,i)=>`<button data-i="${i}" class="${c.main?'main':''} ${c.d&&st.v.includes(c.d)?'done':''}">${c.l}${c.d&&st.v.includes(c.d)?' ✓':''}</button>`).join('')}</div></div>`;
-  card.querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{show(ch[b.dataset.i].go);window.scrollTo({top:0,behavior:'smooth'})});
+  card.querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{began();show(ch[b.dataset.i].go);window.scrollTo({top:0,behavior:'smooth'})});
   cl.textContent=`Улики: ${st.clues.length}/${Object.keys(C.CLUES).length}`;
 }
 cl.onclick=()=>{const C=CASES[st.c];document.getElementById('cll').innerHTML=st.clues.length?st.clues.map(c=>`<li>${C.CLUES[c]}</li>`).join(''):'<li>Пока пусто. Работай носом!</li>';document.getElementById('dlg').classList.add('on')};
@@ -389,7 +391,9 @@ document.getElementById('cc').onclick=()=>document.getElementById('col').classLi
 document.getElementById('rs').onclick=()=>show('restart');
 document.getElementById('mn').onclick=()=>menu();
 
-var start=d=>{if(d&&d.c&&CASES[d.c]&&CASES[d.c].S[d.s]&&isOpen(CASES[d.c])){st=d;show(d.s)}else menu()};
+/* Прямая ссылка на дело: ?delo=3. Закрытое или неизвестное дело открывает список */
+var direct=(/[?&]delo=0*(\d+)/.exec(location.search)||[])[1];direct=direct&&'c'+direct;if(!CASES[direct]||!isOpen(CASES[direct]))direct='';
+var start=d=>{if(d&&d.c&&CASES[d.c]&&CASES[d.c].S[d.s]&&isOpen(CASES[d.c])){st=d;show(d.s)}else if(direct){st=fresh(direct);st.d=1;show('start')}else menu()};
 var H=window.claude&&window.claude.hot;
 if(H&&H.snapshot)H.snapshot(()=>st);
 if(H&&H.ready)H.ready(start);else start((H&&H.data)||{});
